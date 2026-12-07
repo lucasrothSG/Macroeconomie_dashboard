@@ -27,9 +27,19 @@ export default async (request) => {
     return textResponse(400, "Unknown or disallowed FRED series ID");
   }
 
-  const apiKey = process.env.FRED_API_KEY;
-  if (!apiKey) {
-    return textResponse(503, "FRED_API_KEY is not set in Netlify environment variables");
+  //const apiKey = process.env.FRED_API_KEY;
+  //if (!apiKey) {
+  //  return textResponse(503, "FRED_API_KEY is not set in Netlify environment variables");
+  //}
+
+  const rawApiKey = process.env.FRED_API_KEY ?? "";
+  const apiKey = rawApiKey.trim();
+
+  if (!/^[a-z0-9]{32}$/.test(apiKey)) {
+    return textResponse(
+      500,
+      `FRED_API_KEY format check failed (length=${apiKey.length}, surrounding whitespace=${rawApiKey !== apiKey})`
+    );
   }
 
   try {
